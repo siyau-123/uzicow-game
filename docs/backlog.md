@@ -4,12 +4,13 @@ Managed by the lead. Most important first.
 
 ## Next: playable test room
 
-- [ ] User: decide theme and hero (see open questions in `design/game-design.md`)
-- [ ] Spec for running and jumping
-- [ ] Input actions
-- [ ] Player movement
+- [x] User: decide theme and hero (Bullet Bovine, single-player first)
+- [ ] User: approve the spec in `design/test-room.md`
+- [ ] Input actions and eight-way aiming
+- [ ] Player movement, uzi, health
+- [ ] Armoured dummy, turret, rifle-bot
 - [ ] Test room scene
-- [ ] User: playtest and tune until movement feels good
+- [ ] User: playtest and tune movement and robot toughness until they feel good
 
 ## Then: one complete level
 
