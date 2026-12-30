@@ -10,10 +10,12 @@ export default defineConfig({
     viewport: { width: 960, height: 540 },
     screenshot: 'only-on-failure',
   },
-  // The dev server, because window.__GAME__ exists only in dev builds.
+  // A separate build, because Vite allows only one dev server per project.
+  // The e2e mode keeps window.__GAME__, which production builds leave out.
   webServer: {
-    command: `npm run dev -- --port ${PORT} --strictPort`,
+    command: `npx vite build --mode e2e --outDir dist-e2e && npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    // A server left over from an earlier run would serve old code.
+    reuseExistingServer: false,
   },
 });

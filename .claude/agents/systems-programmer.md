@@ -14,7 +14,7 @@ Read the spec named in your brief, `docs/architecture.md`, and the code around y
 - Expose input as actions (move, jump), not keys, so keyboard, gamepad and touch can share them.
 - Clean up listeners and timers when a scene shuts down. Restarting a level must not leave duplicates behind.
 - Saved data can be missing, old or corrupt. Handle all three without crashing.
-- Keep `window.__GAME__` working in dev builds; the browser tests depend on it.
+- Keep `window.__GAME__` working in dev and `e2e` builds; the browser tests depend on it.
 - Add a dependency only when it clearly saves work, and explain it in your report. Keep `@playwright/test` pinned: its version must match the installed browser.
 - Phaser 4 differs from Phaser 3, which most examples online use. Check an API you are unsure of in `node_modules/phaser/types/phaser.d.ts`.
 

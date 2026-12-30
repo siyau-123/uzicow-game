@@ -2,7 +2,7 @@
 
 **Goal:** one small room where the user can play the basic movement and shooting, and judge whether a tough robot is fun to kill. Plain shapes only.
 
-**Status:** proposal. No code until the user approves it. The values below move to `src/config/` then.
+**Status:** approved. The game reads the values below from `src/config/`; keep the two in step.
 
 ## Behaviour
 
@@ -16,7 +16,8 @@
 | 28–32 | Pit, 5 tiles wide |
 | 36–43 | Two thin platforms, 3 and 6 tiles above the floor |
 | 44–50 | Rifle-bot's patrol |
-| 59 | Turret on the end wall, 3 tiles up |
+| 58 | Turret, 3 tiles up, against the end wall |
+| 59 | End wall |
 
 **Arrows and aim.** Shots go where the arrows point, or the way Uzicow faces if none are held.
 
@@ -44,7 +45,9 @@
 
 **Uzi.** The first shot leaves as soon as X is pressed. Tapping cannot beat the fire rate. Bullets stop at solid tiles, robots and the screen edge, and pass through thin platforms.
 
-**Robots.** They are not solid. Each hit makes a spark and flashes the struck part. Damage never heals.
+**All shots** start at the centre of the shooter's body, at gun height; the turret's start at its own centre. Bullet speed is the total speed along the direction of travel, so diagonal shots are no faster.
+
+**Robots.** They are not solid. Each hit makes a spark and flashes the struck part. Hit and muzzle flashes may repeat at the fire rate because they cover only a small area; anything larger flashes at most 3 times per second. Damage never heals.
 
 | Hits taken | Dummy and rifle-bot (40 hits) | Turret (30 hits) |
 |---|---|---|
@@ -53,14 +56,15 @@
 | 30 | Core exposed and blinking | Destroyed |
 | 40 | Destroyed | |
 
-- **Destruction:** brief freeze, small shake, flying parts. That robot's bullets vanish.
-- **Dummy:** never attacks and is harmless to touch. It returns at full health after a delay.
+- **Destruction:** brief freeze, small shake, flying parts. That robot's bullets vanish. The freeze pauses the whole simulation; keys pressed during it are remembered and act when it ends.
+- **Dummy:** never attacks and is harmless to touch. It returns at full health after a delay, counted from the moment of destruction, freeze included.
 - **Turret:** when the player is in range, it glows, then fires one shot at where the player was when the glow began.
-- **Rifle-bot:** when the player is in range, it repeats: walk towards the player, raise or lower its rifle as a warning, fire 3 level shots, recover. Bursts alternate **high** (lie prone) and **low** (jump). It turns only while walking and never leaves its patrol.
-- **Rifle-bot damage:** each lost plate makes it stagger, but a stagger waits until any warning or burst has finished. With its core exposed, it walks faster and recovers sooner.
-- A turret or rifle-bot shot from out of range wakes up and attacks. Once destroyed, both stay destroyed until a restart.
+- **Rifle-bot:** when the player is in range, it repeats: walk towards the player, raise or lower its rifle as a warning, fire 3 level shots, recover. Bursts alternate **high** (lie prone) and **low** (jump), starting with high after every restart. It turns only while walking and never leaves its patrol.
+- **Aimed burst:** if the player is on the ground or a platform, with feet above the rifle-bot's head, when a warning starts, that burst is aimed instead. All 3 shots follow the line from the rifle (at high shot height) to the player's body centre at that moment, at normal bullet speed. They pass through thin platforms. The warning shows the line. An aimed burst does not use up a turn in the high/low order. Running **away** always dodges it: sideways, towards the side of the rifle-bot's centre that the player's centre is already on, however small the offset. In this room that is always left, because the platforms end where the patrol begins. Running towards or past the rifle-bot is a risk and may be hit. Jumping or dropping through can also dodge it, but not when the rifle-bot is almost directly below; there, only running away is safe. A player in the air when the warning starts gets the normal high or low burst.
+- **Rifle-bot damage:** each lost plate (hits 10 and 20) makes it stagger; exposing the core at hit 30 does not. But a stagger waits until any warning or burst has finished. With its core exposed, it walks faster and recovers sooner.
+- **Range** is the straight-line distance between body centres. A turret or rifle-bot shot from out of range wakes up, attacks, and stays awake until a restart. Once destroyed, both stay destroyed until a restart.
 
-**Taking damage.** An enemy bullet, or touching the turret or rifle-bot, costs 1 hit. The player then blinks and cannot be hurt for a short time; bullets pass through. There is no knockback or loss of control, so a hit in mid-air never ruins a jump. Two hits in the same frame count as one. Still touching a robot when protection ends costs another hit.
+**Taking damage.** An enemy bullet, or touching the turret or rifle-bot, costs 1 hit. The player then blinks, starting visible, and cannot be hurt for a short time; bullets pass through. There is no knockback or loss of control, so a hit in mid-air never ruins a jump. Two hits in the same frame count as one. Still touching a robot when protection ends costs another hit.
 
 **Death and restart.** Losing the third hit, or falling into the pit even while protected, is death. The whole room resets and the player is back at the start. Lives are unlimited here. R restarts at any time. Z held through a restart does nothing until pressed again.
 
@@ -83,10 +87,13 @@
 | Fire rate | 10 | shots/s |
 | Damage per shot | 1 | hit |
 | Player bullet speed | 360 | px/s |
+| Player bullet size | 4 × 4 | px |
 | Gun height above feet, standing / prone | 20 / 7 | px |
 | Enemy bullet speed | 140 | px/s |
 | Enemy bullet size | 6 × 6 | px |
 | Dummy / turret / rifle-bot toughness | 40 / 30 / 40 | hits |
+| Dummy body | 16 × 32 | px |
+| Turret body | 16 × 16 | px |
 | Dummy return delay | 2.0 | s |
 | Turret and rifle-bot range | 192 (12 tiles) | px |
 | Turret time between shots, including 0.4 s glow | 1.5 | s |
@@ -100,6 +107,7 @@
 | Rifle-bot shot height above floor, high / low | 20 / 7 | px |
 | Destruction freeze | 0.08 | s |
 | Destruction shake | 3 for 0.2 | px, s |
+| Blink rate, protected player / exposed core (never above 3) | 3 / 2 | blinks/s |
 | Player health | 3 | hits |
 | Protection after a hit | 1.2 | s |
 | Death to restart | 0.7 | s |
@@ -129,10 +137,12 @@ Times allow ±0.04 s and heights ±3 px unless stated.
 - [ ] After 15 hits and a 10-second pause, the dummy needs exactly 25 more.
 - [ ] The dummy returns undamaged 2.0 s after it is destroyed.
 - [ ] The turret is destroyed by its 30th hit and the rifle-bot by its 40th.
-- [ ] A player lying prone is missed by every high burst. A player who stands still on the floor and jumps in time is missed by a whole low burst.
+- [ ] A player lying prone on the floor is missed by every high burst. A player who stands still on the floor and jumps in time is missed by a whole low burst.
+- [ ] A player standing still on either thin platform, within range, is hit by an aimed burst.
+- [ ] A player on either thin platform who runs away from the rifle-bot (left, in this room) from the start of the warning, and keeps going, is missed by the whole aimed burst. So is one who drops through at that moment with the rifle-bot at least 2 tiles to the side. A player who runs towards or past it may be hit.
 - [ ] The player can jump over the rifle-bot without being hit by touching it.
 - [ ] After a hit, no further hit registers for 1.2 s, and movement is not interrupted.
-- [ ] The third hit, or a fall into the pit, returns the player to the start, in control, within 1.0 s. All robots are undamaged.
+- [ ] The third hit, or a fall into the pit, returns the player to the start, in control, within 1.0 s of the moment of death. For the pit, that is when the player falls below the room, not when they leave the ledge. All robots are undamaged.
 - [ ] Jump height and fire rate stay within the limits above at both 60 and 144 frames per second.
 
 ## Feel goals
